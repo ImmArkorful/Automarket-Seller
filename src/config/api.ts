@@ -1,0 +1,48 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
+
+interface ApiError {
+  error?: string
+  message?: string
+}
+
+export async function apiRequest<T>(path: string, options: RequestInit = {}, token?: string | null): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+
+  if (options.headers) {
+    const original = options.headers
+    if (original instanceof Headers) {
+      original.forEach((value, key) => {
+        headers[key] = value
+      })
+    } else if (Array.isArray(original)) {
+      for (const [key, value] of original) {
+        headers[key] = value
+      }
+    } else {
+      Object.assign(headers, original as Record<string, string>)
+    }
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+  })
+
+  const contentType = response.headers.get('content-type') || ''
+  const isJson = contentType.includes('application/json')
+  const body = isJson ? ((await response.json()) as ApiError & Record<string, unknown>) : null
+
+  if (!response.ok) {
+    const message = body?.error || body?.message || `Request failed with status ${response.status}`
+    throw new Error(message)
+  }
+
+  return body as T
+}
+
+export { API_BASE_URL }
+
