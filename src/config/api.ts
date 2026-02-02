@@ -1,4 +1,4 @@
-const API_BASE_URL =  'http://13.218.173.57:3001'
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
 interface ApiError {
   error?: string
@@ -27,10 +27,21 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, tok
     headers.Authorization = `Bearer ${token}`
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  })
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    })
+  } catch (err) {
+    // Network error or CORS error (status 0)
+    if (err instanceof TypeError && err.message.includes('Failed to fetch')) {
+      throw new Error(
+        `Network error: Unable to connect to ${API_BASE_URL}. This may be a CORS issue. Check that the backend allows requests from ${window.location.origin}`
+      )
+    }
+    throw err
+  }
 
   const contentType = response.headers.get('content-type') || ''
   const isJson = contentType.includes('application/json')
