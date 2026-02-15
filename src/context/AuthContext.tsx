@@ -1,22 +1,5 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-
-interface SellerUser {
-  id: number
-  email: string
-  businessName?: string
-  ownerName?: string
-  phone?: string
-}
-
-interface AuthContextValue {
-  isLoggedIn: boolean
-  token: string | null
-  user: SellerUser | null
-  login: (token: string, user: SellerUser) => void
-  logout: () => void
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+import { useMemo, useState, type ReactNode } from 'react'
+import { AuthContext, type AuthContextValue, type SellerUser } from './auth-context'
 
 const STORAGE_KEY = 'automarket:seller-auth'
 
@@ -46,16 +29,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   })
 
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => !!(typeof window !== 'undefined' && (() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (!saved) return false
-      const parsed = JSON.parse(saved) as { token?: string; user?: SellerUser }
-      return !!(parsed.token && parsed.user)
-    } catch {
-      return false
-    }
-  })()))
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() =>
+    !!(
+      typeof window !== 'undefined' &&
+      (() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY)
+          if (!saved) return false
+          const parsed = JSON.parse(saved) as { token?: string; user?: SellerUser }
+          return !!(parsed.token && parsed.user)
+        } catch {
+          return false
+        }
+      })()
+    )
+  )
 
   const value = useMemo<AuthContextValue>(() => {
     const persist = (nextToken: string | null, nextUser: SellerUser | null) => {
@@ -89,12 +77,3 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
-export const useAuth = () => {
-  const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used within AuthProvider')
-  }
-  return ctx
-}
-

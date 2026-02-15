@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 const formatPrice = (value: number) =>
   Number.isNaN(value) ? 'GHS 0' : `GHS ${value.toLocaleString('en-GH')}`
@@ -41,12 +41,9 @@ export const SellerCarPreview = ({
   }, [images])
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const safeActiveIndex = Math.max(0, Math.min(activeIndex, imageUrls.length - 1))
 
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [images.length])
-
-  const previewImageUrl = imageUrls[activeIndex]
+  const previewImageUrl = imageUrls[safeActiveIndex]
 
   const parsedPrice = Number(form.price)
   const displayPrice = formatPrice(Number.isNaN(parsedPrice) ? 0 : parsedPrice)
@@ -93,7 +90,7 @@ export const SellerCarPreview = ({
                 <button
                   type="button"
                   onClick={() => setActiveIndex((prev) => Math.max(prev - 1, 0))}
-                  disabled={activeIndex === 0}
+                  disabled={safeActiveIndex === 0}
                   className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-8 h-8 flex items-center justify-center disabled:opacity-40"
                 >
                   <span className="sr-only">Previous image</span>
@@ -109,7 +106,7 @@ export const SellerCarPreview = ({
                 <button
                   type="button"
                   onClick={() => setActiveIndex((prev) => Math.min(prev + 1, imageUrls.length - 1))}
-                  disabled={activeIndex === imageUrls.length - 1}
+                  disabled={safeActiveIndex === imageUrls.length - 1}
                   className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-white rounded-full w-8 h-8 flex items-center justify-center disabled:opacity-40"
                 >
                   <span className="sr-only">Next image</span>
@@ -172,7 +169,7 @@ export const SellerCarPreview = ({
                   type="button"
                   onClick={() => setActiveIndex(index)}
                   className={`w-14 h-14 rounded-lg overflow-hidden border transition-all ${
-                    index === activeIndex
+                    index === safeActiveIndex
                       ? 'border-slate-900 ring-2 ring-slate-900/40'
                       : 'border-slate-200 hover:border-slate-400'
                   }`}

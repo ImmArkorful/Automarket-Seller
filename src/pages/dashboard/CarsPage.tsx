@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { apiRequest, API_BASE_URL } from '../../config/api'
 import type { SellerCar } from '../../types/car'
 import { SellerCarPreview } from '../../components/cars/SellerCarPreview'
